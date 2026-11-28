@@ -76,6 +76,14 @@ This copies the script to `~/.claude/jnao-statusline.sh` (or into `$CLAUDE_CONFI
 
 The copy doesn't update itself. After `tools/update` or `git pull`, run `tools/install --statusline` again; a plain `tools/install` prints a reminder when your copy is out of date.
 
+To have it update with the theme instead, link to the script in your clone in place of copying it. Run this from the clone:
+
+```sh
+ln -sf "$PWD/tools/claude-statusline" ~/.claude/jnao-statusline.sh
+```
+
+The link follows every `tools/update` and `git pull`, so you never re-run the install. It breaks if you move or delete the clone; run the command again from the new place. `tools/install --statusline` leaves a link alone.
+
 To remove it, delete `jnao-statusline.sh` and the `statusLine` setting.
 
 ## Working on the theme
