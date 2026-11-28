@@ -1,6 +1,6 @@
 # jnaO
 
-Herdr's own layout, tightened: a dark, square-cornered window where every machine has its own section in the sidebar, marked with a Nerd Font icon and a tinted rule. Spaces sit under their machine, agents are cards grouped by machine with a state icon next to the session name, and every corner Herdr draws (panes, cards, tab pills, menus) is 2px. The colours come from Starship's pastel-powerline preset, with its teal as the accent.
+Herdr's own layout, tightened: a square-cornered window, dark or light to match the system, where every machine has its own section in the sidebar, marked with a Nerd Font icon and a tinted rule. Spaces sit under their machine, agents are cards grouped by machine with a state icon next to the session name, and every corner Herdr draws (panes, cards, tab pills, menus) is 2px. The colours come from Starship's pastel-powerline preset, with its teal as the accent.
 
 ![jnaO](preview.png)
 
@@ -30,7 +30,7 @@ Left to right:
   - **Body**: 8px padding and 8px gap between pane cards. Each pane has a 1px `border`, turning `accent` when focused, 2px corners and a 30px header with the program and its folder. The Files / Changes panel opens on the right at 368px (280 to 900px).
   - **Status bar** (28px): machine, branch and agent count.
 
-Colours (theme `jnaO`):
+Colours (theme `jnaO`, shown in a dark appearance):
 
 | Role | Value |
 |---|---|
@@ -41,6 +41,18 @@ Colours (theme `jnaO`):
 | accent | #06969a |
 
 ansi 0 to 15: #161b22 #da627d #8cc265 #fca17d #86bbd8 #c86bbb #1aa6aa #c9d1d9 #66707d #ef4444 #a3e635 #facc15 #a9d3ea #ff87bc #4cc6c9 #ffffff
+
+Colours (theme `jnaO-light`, shown in a light appearance; the same colour families, with hues spread apart so red, gold, green, teal, blue and purple stay distinct on white; normal colours about 5:1 on the background, bright ones lighter at about 4:1):
+
+| Role | Value |
+|---|---|
+| background | #f5f7fa |
+| foreground | #1e2530 |
+| selection | #cfe0ec |
+| cursor | #06969a |
+| accent | #037a7e |
+
+ansi 0 to 15: #1e2530 #c53435 #007c2f #8e6200 #2669c7 #a535c3 #007684 #7b8591 #5d6672 #e03c3e #008d37 #a37100 #2d78e2 #bc3edf #008797 #b7c0cb
 
 ## How it behaves
 
@@ -61,7 +73,7 @@ ansi 0 to 15: #161b22 #da627d #8cc265 #fca17d #86bbd8 #c86bbb #1aa6aa #c9d1d9 #6
 
 ## Built from
 
-- **`layouts/jnaO.json`**, cloned from Herdr's `main`. Its root sets `"theme": "jnaO"` and `"terminal_menu": "jnao-menu"`; panes have `"radius": 2`. The node tree:
+- **`layouts/jnaO.json`**, cloned from Herdr's `main`. Its root sets `"theme": {"light": "jnaO-light", "dark": "jnaO"}` and `"terminal_menu": "jnao-menu"`; panes have `"radius": 2`. The node tree:
 
   ```
   root row (canvas)
@@ -93,7 +105,7 @@ ansi 0 to 15: #161b22 #da627d #8cc265 #fca17d #86bbd8 #c86bbb #1aa6aa #c9d1d9 #6
 - **`machine.js`**, one identical copy each in `jnao-spaces/` and `jnao-agents/`: `kind(name)`, `machineColor`, `machineIcon(name, size, t)` and `machineHeader(id, name, t, {collapsed, trailing})`.
 - **`herdr` calls**: `spaces()`, `machines()`, `agents()`, `panes()`, `theme()`, `shared` / `setShared`. Commands: `run("pane.focus")`, `run("space.new", {machine})`, and `openOverlay({mod, kind: "popup", frame: "none", props: {frameless: true}})`.
 - **Art**: glyphs come from the "Symbols Nerd Font" that Herdr bundles. The spinner, plus, chevron and branch icons are Herdr's own `mods/workspace-chrome/*.svg`.
-- **`themes/jnaO.json`**: the colours above.
+- **`themes/jnaO.json`** and **`themes/jnaO-light.json`**: the colours above.
 
 ## Watch out
 

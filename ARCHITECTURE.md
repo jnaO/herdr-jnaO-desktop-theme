@@ -22,7 +22,8 @@ layouts/jnaO.json          THE theme root; every mod and colour theme is found f
 mods/jnao-*/               cloned Herdr mods (flat: folder name = mod name)
   jnao-spaces/machine.js   machine glyph/tint/header helper; identical copy in jnao-agents/
   jnao-workspace-status/updates.js  tools/update's event file as toasts, once per id via shared(); original file (no header)
-themes/jnaO.json           the layout's own colour theme (named like the layout)
+themes/jnaO.json           the layout's dark colour theme (named like the layout)
+themes/jnaO-light.json     the light colour theme; the layout's `theme` maps light to it
 keys.json                  reference key bindings; install never overwrites the user's
 upstream/                  unmodified Herdr sources the clones were built from = merge base
   manifest.json            Herdr version + installed.json hashes of those sources
@@ -39,6 +40,7 @@ tools/update               client updater: fetch release tags, fast-forward, ins
 tools/launchd/sync.plist.template  launchd agent (WatchPaths installed.json → tools/sync); @PLACEHOLDER@s only, filled by install --watch
 tools/launchd/update.plist.template  launchd agent (RunAtLoad, every 6 h, WatchPaths installed.json → tools/update); filled by install --subscribe
 tools/next-release         next v<herdr>-r<n> tag for HEAD, or nothing; --notes prints the release notes
+tools/palette-sample       log-like lines in each colour theme's ansi colours, 24-bit on that theme's own background (works in either appearance); optional `<theme> ansiN=#rrggbb` trials shown beside current values; ends with the terminal's live palette slots
 tools/privacy-check        public-repo gate: path forms, $HOME, hostname, git email
 tools/hooks/pre-commit     runs privacy-check --staged (core.hooksPath tools/hooks)
 .github/workflows/privacy.yml  privacy-check on push and PR

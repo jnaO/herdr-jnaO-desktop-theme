@@ -2,7 +2,7 @@
 
 # herdr-jnaO-desktop-theme
 
-A desktop theme for the [Herdr](https://herdr.dev) app: the `jnaO` layout, its `jnao-*` mods, its own `jnaO` colour theme and a reference `keys.json`, plus tooling that re-applies the theme on top of every Herdr update.
+A desktop theme for the [Herdr](https://herdr.dev) app: the `jnaO` layout, its `jnao-*` mods, its own `jnaO` (dark) and `jnaO-light` colour themes and a reference `keys.json`, plus tooling that re-applies the theme on top of every Herdr update.
 
 The repo is laid out like the Herdr home folder, so `layouts/`, `mods/` and `themes/` can be copied straight into it. Tooling lives in `tools/` and the Herdr sources the mods were built from live in `upstream/`; neither is part of the theme itself.
 
@@ -14,7 +14,7 @@ cd herdr-jnaO-desktop-theme
 tools/install
 ```
 
-`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the colour themes the layout names, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO` as its colour theme in light and dark appearance, so it looks the same everywhere until you pick another theme in Settings. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
+`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the colour themes the layout names, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO-light` for a light appearance and `jnaO` for a dark one, following the system or Herdr's `appearance` setting. If you have picked a theme in Settings, pick `jnaO-light` there to see the light theme. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
 
 <details>
 <summary><strong>On Windows</strong></summary>
