@@ -11,6 +11,9 @@
 #                                a launchd agent that runs it at login, every 6 hours
 #                                and whenever Herdr rewrites installed.json (client Macs)
 #   tools/install --unsubscribe  remove that launchd agent only
+#   tools/install --statusline   copy tools/claude-statusline into the Claude Code
+#                                folder as jnao-statusline.sh and print the
+#                                statusLine setting to add by hand; nothing else
 # --watch and --subscribe each refuse while the other's agent is installed.
 set -eu
 . "$(dirname "$0")/lib.sh"
@@ -59,13 +62,32 @@ add_agent() { # <sync|update> <what it runs, when>
   echo "installed the launchd agent $label: $2"
 }
 
+STATUSLINE_COPY="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/jnao-statusline.sh"
+
+# Copies tools/claude-statusline to $STATUSLINE_COPY. Never reads or writes
+# Claude Code's settings.json.
+install_statusline() {
+  local dir src="$REPO_ROOT/tools/claude-statusline" outcome
+  dir=$(dirname "$STATUSLINE_COPY")
+  [ -d "$dir" ] || die "no Claude Code folder at ${dir/#$HOME/~}; set up Claude Code first"
+  if [ ! -e "$STATUSLINE_COPY" ]; then outcome=installed
+  elif cmp -s "$src" "$STATUSLINE_COPY"; then outcome="already current"
+  else outcome=updated; fi
+  [ "$outcome" = "already current" ] || { cp "$src" "$STATUSLINE_COPY" && chmod 755 "$STATUSLINE_COPY"; }
+  echo "status line $outcome: ${STATUSLINE_COPY/#$HOME/~}"
+  echo "Add this to Claude Code's settings.json if it isn't there yet:"
+  echo "  \"statusLine\": { \"type\": \"command\", \"command\": \"${STATUSLINE_COPY/#$HOME/~}\" }"
+  echo "The copy doesn't update by itself: re-run tools/install --statusline after each theme update."
+}
+
 case "${1:-}" in
   "") ;;
   --watch) refuse_beside update --unsubscribe ;;
   --subscribe) refuse_beside sync --unwatch ;;
   --unwatch) remove_agent sync; exit 0 ;;
   --unsubscribe) remove_agent update; exit 0 ;;
-  *) die "usage: tools/install [--watch | --unwatch | --subscribe | --unsubscribe]" ;;
+  --statusline) install_statusline; exit 0 ;;
+  *) die "usage: tools/install [--watch | --unwatch | --subscribe | --unsubscribe | --statusline]" ;;
 esac
 
 need rsync
@@ -86,6 +108,9 @@ done
 if [ -e "$HERDR_HOME/keys.json" ]; then echo "skipped keys.json: already there (see the repo's keys.json to merge by hand)"
 else cp "$REPO_ROOT/keys.json" "$HERDR_HOME/"; fi
 echo "installed the $THEME_LAYOUT layout into ${HERDR_HOME/#$HOME/~}"
+if [ -e "$STATUSLINE_COPY" ] && ! cmp -s "$REPO_ROOT/tools/claude-statusline" "$STATUSLINE_COPY"; then
+  echo "the Claude Code status line copy is out of date: run tools/install --statusline"
+fi
 
 case "${1:-}" in
   --watch)
