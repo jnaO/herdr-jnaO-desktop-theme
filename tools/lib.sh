@@ -71,10 +71,11 @@ notify() { # <log> <outcome> <subject> <message>
   fi
 }
 
-# Copies the named mods, the layout and its colour theme from the live home into
+# Copies the named mods, the layout and its colour themes from the live home into
 # a new $STATE_DIR/backups/<timestamp>/ and sets BACKUP to it. mods.txt lists
-# every named mod, held or not; release holds $STATE_DIR/release. The newest
-# five backups are kept.
+# every named mod and themes.txt every colour theme the home's or the repo's
+# layout names, held or not; release holds $STATE_DIR/release. The newest five
+# backups are kept.
 backup_theme() { # <mods…>
   local m f
   mkdir -p "$STATE_DIR/backups"
@@ -88,15 +89,17 @@ backup_theme() { # <mods…>
     echo "$m" >> "$BACKUP/mods.txt"
     if [ -d "$HERDR_HOME/mods/$m" ]; then cp -Rp "$HERDR_HOME/mods/$m" "$BACKUP/mods/"; fi
   done
-  for f in "layouts/$THEME_LAYOUT.json" "themes/$THEME_LAYOUT.json"; do
+  { theme_colors "$HERDR_HOME"; theme_colors "$REPO_ROOT"; } 2>/dev/null | sort -u > "$BACKUP/themes.txt"
+  for f in "layouts/$THEME_LAYOUT.json" $(sed 's|.*|themes/&.json|' "$BACKUP/themes.txt"); do
     if [ -f "$HERDR_HOME/$f" ]; then cp -p "$HERDR_HOME/$f" "$BACKUP/$f"; fi
   done
   { cat "$STATE_DIR/release" 2>/dev/null || true; } > "$BACKUP/release"
   ls -1d "$STATE_DIR/backups"/*/ | sort -r | tail -n +6 | while read -r f; do rm -rf "$f"; done
 }
 
-# Puts a backup_theme folder back: every mod in its mods.txt, the layout and the
-# colour theme are removed from the live home, then the ones it holds are copied in.
+# Puts a backup_theme folder back: every mod in its mods.txt, the layout and every
+# colour theme in its themes.txt are removed from the live home, then the ones it
+# holds are copied in. A backup without themes.txt covers themes/$THEME_LAYOUT.json.
 restore_theme() { # <backup>
   local m f
   while read -r m; do
@@ -104,7 +107,7 @@ restore_theme() { # <backup>
     rm -rf "$HERDR_HOME/mods/$m"
     if [ -d "$1/mods/$m" ]; then cp -Rp "$1/mods/$m" "$HERDR_HOME/mods/"; fi
   done < "$1/mods.txt"
-  for f in "layouts/$THEME_LAYOUT.json" "themes/$THEME_LAYOUT.json"; do
+  for f in "layouts/$THEME_LAYOUT.json" $(if [ -f "$1/themes.txt" ]; then sed 's|.*|themes/&.json|' "$1/themes.txt"; else echo "themes/$THEME_LAYOUT.json"; fi); do
     rm -f "$HERDR_HOME/$f"
     if [ -f "$1/$f" ]; then cp -p "$1/$f" "$HERDR_HOME/$f"; fi
   done

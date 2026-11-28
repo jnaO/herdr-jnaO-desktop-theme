@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies the theme from the repo into the Herdr home. The layout, its mods and
-# its own colour theme (named like the layout) are replaced; any other colour
-# theme of the same name, and an existing keys.json, are kept.
+# the colour themes the layout names are replaced; any other colour theme of the
+# same name, and an existing keys.json, are kept.
 #   tools/install                copy the theme
 #   tools/install --watch        copy the theme, then install a launchd agent that
 #                                runs tools/sync whenever Herdr rewrites installed.json
@@ -75,9 +75,13 @@ for d in "$REPO_ROOT/mods"/*/; do
   rsync -a --delete "${RSYNC_EXCLUDES[@]}" "$d" "$HERDR_HOME/mods/$m/"
 done
 cp "$REPO_ROOT/layouts/$THEME_LAYOUT.json" "$HERDR_HOME/layouts/"
+own=" $(theme_colors "$REPO_ROOT" | tr '\n' ' ') "
 for f in "$REPO_ROOT"/themes/*.json; do
-  if [ "$(basename "$f" .json)" != "$THEME_LAYOUT" ] && [ -e "$HERDR_HOME/themes/$(basename "$f")" ]; then echo "skipped themes/$(basename "$f"): already there"
-  else cp "$f" "$HERDR_HOME/themes/"; fi
+  case "$own" in
+    *" $(basename "$f" .json) "*) cp "$f" "$HERDR_HOME/themes/" ;;
+    *) if [ -e "$HERDR_HOME/themes/$(basename "$f")" ]; then echo "skipped themes/$(basename "$f"): already there"
+       else cp "$f" "$HERDR_HOME/themes/"; fi ;;
+  esac
 done
 if [ -e "$HERDR_HOME/keys.json" ]; then echo "skipped keys.json: already there (see the repo's keys.json to merge by hand)"
 else cp "$REPO_ROOT/keys.json" "$HERDR_HOME/"; fi
