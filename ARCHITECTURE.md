@@ -61,8 +61,8 @@ LICENSE, NOTICE            Apache-2.0; NOTICE credits Herdr for mods/, layouts/,
 | `take_lock` | the one `mkdir` lock in `STATE_DIR` shared by sync and update, released on exit; returns 1 when held |
 | `log_outcome <log> <outcome> <subject> <message>` | one timestamped outcome line |
 | `notify <log> <outcome> <subject> <message>` | `log_outcome` plus a macOS notification titled `jnaO theme <tool>: <outcome>` (sync only; update writes a toast event) |
-| `backup_theme <mods…>` | sets `BACKUP` to a new `backups/<timestamp>/` with those mods, the layout, its colour theme, `mods.txt` and `release`; keeps the newest five |
-| `restore_theme <backup>` | removes every mod in `mods.txt`, the layout and the colour theme from the home, then copies back what the backup holds |
+| `backup_theme <mods…>` | sets `BACKUP` to a new `backups/<timestamp>/` with those mods, the layout, every colour theme the home's or the repo's layout names, `mods.txt`, `themes.txt` (that union) and `release`; keeps the newest five |
+| `restore_theme <backup>` | removes every mod in `mods.txt`, the layout and every theme in `themes.txt` from the home, then copies back what the backup holds; a backup without `themes.txt` covers `themes/$THEME_LAYOUT.json` only |
 | `live_check <mods…>` | `herdr-app check` per live mod plus `herdr-app status` `.errors`; prints failures, returns 1 on any |
 
 ## Patterns
