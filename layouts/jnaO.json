@@ -5,7 +5,10 @@
     "version": "0.1.18"
   },
   "type": "row",
-  "theme": "jnaO",
+  "theme": {
+    "light": "jnaO-light",
+    "dark": "jnaO"
+  },
   "children": [
     {
       "id": "sidebar",
