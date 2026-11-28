@@ -69,6 +69,24 @@ const kidStatus = (k, listed) => {
   const s = k.status;
   return s === "error" ? "blocked" : s === "done" ? "idle" : s;
 };
+// Opaque #rrggbb: `amount` of `top` laid over `base`; reads each colour's first six hex digits.
+const mix = (base, top, amount) => {
+  const ch = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+  return "#" + [0, 1, 2].map((i) => Math.round(ch(base, i) * (1 - amount) + ch(top, i) * amount).toString(16).padStart(2, "0")).join("");
+};
+// Working, blocked and done cards take their status colour: TINT_FILL of it over the
+// card's background, and as the border: in full when focused, else TINT_BORDER of it
+// over the border colour. Other focused cards keep the accent border.
+const TINT_FILL = 0.1;
+const TINT_BORDER = 0.45;
+const tintOf = (t, status) => ((RANK[status] ?? 0) > RANK.idle ? t[status] : null);
+// Theme tokens can be #rrggbbaa; flat() lays such a colour over the #rrggbb `under`.
+const flat = (c, under) => (c.length === 9 ? mix(under, c, parseInt(c.slice(7), 16) / 255) : c);
+// A card's background `base`, as an opaque colour over the sidebar, with `tint` washed in.
+const wash = (t, base, tint) => {
+  const ground = flat(t.chrome, t.background);
+  return tint ? mix(flat(base, ground), flat(tint, ground), TINT_FILL) : base;
+};
 const SORTS = [
   { id: "priority", label: "Priority", icon: "clock" },
   { id: "grouped", label: "Grouped by machine", icon: "layers" },
@@ -199,6 +217,7 @@ export default class Agents extends View {
     const st = kidStatus(k, this.listed);
     const pic = icon(k.program, 14, t.foreground);
     const on = k.address === shown;
+    const tint = tintOf(t, st);
     return h_flex()
       .id(`sub-${k.address}`)
       .pl(39)
@@ -209,8 +228,9 @@ export default class Agents extends View {
       .gap(0)
       .items_center()
       .text_size(12.5)
-      .when(on, (el) => el.bg(t.raised))
-      .hover((s) => s.bg(t.hover))
+      .when(on, (el) => el.bg(wash(t, t.raised, tint)))
+      .when(!on && Boolean(tint), (el) => el.bg(wash(t, t.chrome, tint)))
+      .hover((s) => s.bg(wash(t, t.hover, tint)))
       .on_click(() => (this.listed.has(k.address) ? run("pane.focus", { terminal: k.address }) : this.peek(k.address)))
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
@@ -368,6 +388,7 @@ export default class Agents extends View {
       const name = agentName(a, cwdOf.get(a.pane)) || label(a);
       const sub = [a.space_name, more].filter((v) => v && v !== name).join(" \u00b7 ") || a.program?.name || "";
       const tagged = byPriority || isPinned;
+      const tint = tintOf(t, a.status);
       return h_flex()
         .id(`ag-${a.address}`)
         .mb(6)
@@ -375,12 +396,12 @@ export default class Agents extends View {
         .flex_none()
         .rounded(2)
         .border(1)
-        .border_color(a.focused ? t.accent : t.border)
-        .bg(a.focused ? t.selected : t.surface)
+        .border_color(tint ? (a.focused ? tint : mix(flat(t.border, flat(t.chrome, t.background)), flat(tint, flat(t.chrome, t.background)), TINT_BORDER)) : a.focused ? t.accent : t.border)
+        .bg(wash(t, a.focused ? t.selected : t.surface, tint))
         .items_center()
         .gap(10)
         .cursor_pointer()
-        .hover((s) => s.bg(t.hover))
+        .hover((s) => s.bg(wash(t, t.hover, tint)))
         .on_hover((on, cx) => {
           if (on) this.hovered = a.address;
           else if (this.hovered === a.address) this.hovered = null;

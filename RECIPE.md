@@ -18,7 +18,7 @@ Left to right:
 
     Below the header come the space rows: an 18px letter tile (2px corners) in the space's colour, the name, and the folder or branch in grey. The active row gets the `selected` background and a 3px accent bar on its left edge, 6px in from the top and bottom, in the machine's tint. "New space there" closes each machine's list.
   - **Agents** (the other half, at least 90px). The same machine headers, with "n/m busy" in `working` colour while any agent works. Under each one are agent cards:
-    - card: 9px padding, 1px border (accent when focused), 2px corners;
+    - card: 9px padding, 1px border, 2px corners. An idle card's border is `border`, or `accent` when focused. A working, blocked or done card is washed 10% in its status colour (`working`, `blocked`, `done`) over its background, at rest, focused and hovered; its border is that colour in full when focused, else 45% of it over `border`. Translucent `#rrggbbaa` tokens are flattened over the sidebar before blending;
     - a 36px tile with the agent's icon;
     - the state icon, 14px;
     - the session name, 13.5px semibold;
@@ -65,7 +65,7 @@ ansi 0 to 15: #1e2530 #c53435 #007c2f #8e6200 #2669c7 #a535c3 #007684 #7b8591 #5
   | done | `\u{F05E0}` (nf-md-check_circle), in `done` |
   | idle, or anything unknown | `\u{F04B2}` (nf-md-sleep), in `dim` |
 
-  A parent agent takes its most urgent sub-agent's state; sub-agents fold under it, opened by clicking the tile.
+  A parent agent takes its most urgent sub-agent's state; sub-agents fold under it, opened by clicking the tile. A sub-agent row whose own state is working, blocked or done gets the same 10% wash on its background, with no border.
 - **Card title** is the session name: the terminal title, unless it is a path or just the program's name; otherwise the pane folder's last segment; otherwise the space name.
 - **Agent sort** (the layers button): "Grouped by machine" (the default) or "Priority". In Priority each card also shows a 13px machine glyph.
 - **Clicks**: a card focuses its pane. A machine header folds its list, and the fold is remembered. + on a header starts a space on that machine. Hovering a card swaps the time for a pin.
@@ -121,5 +121,6 @@ ansi 0 to 15: #1e2530 #c53435 #007c2f #8e6200 #2669c7 #a535c3 #007684 #7b8591 #5
 - `herdr-app check` passes for every `mods/jnao-*` folder, and `herdr-app do layout.switch --name jnaO` leaves `herdr-app status` with no errors.
 - Each machine has a header with its glyph, tinted name and rule; the active space has a 3px bar in that machine's tint.
 - Agent cards show the spinner, octagon, check or sleep glyph as the state changes, and are titled by session name.
+- A working, blocked or done agent card, and sub-agent row, carries a 10% wash of its status colour; the card border is the full colour when focused and 45% of it otherwise; idle cards are unchanged.
 - Right-clicking a space or tab opens a menu with square 2px corners and no Herdr frame around it.
 - A screenshot shows no corner rounder than 2px except dots, rings and the logo.
