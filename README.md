@@ -56,6 +56,26 @@ A network filter such as Little Snitch can block git's connection to github.com 
 
 A Mac that runs `--watch` publishes the theme (its sync makes local commits), so it doesn't subscribe: `--subscribe` and `--watch` each refuse while the other agent is installed.
 
+## Optional: Claude Code status line
+
+`tools/claude-statusline` is a status line for Claude Code. It shows the directory, the model and its reasoning effort, 5-hour and 7-day usage bars, and the context window. Its colours follow your Herdr theme, in light and dark.
+
+It needs a Nerd Font in your terminal and `jq`.
+
+```sh
+tools/install --statusline
+```
+
+This copies the script to `~/.claude/jnao-statusline.sh` (or into `$CLAUDE_CONFIG_DIR` if you set it) and touches nothing else. Add this to Claude Code's `settings.json` by hand:
+
+```json
+"statusLine": { "type": "command", "command": "~/.claude/jnao-statusline.sh" }
+```
+
+The copy doesn't update itself. After `tools/update` or `git pull`, run `tools/install --statusline` again; a plain `tools/install` prints a reminder when your copy is out of date.
+
+To remove it, delete `jnao-statusline.sh` and the `statusLine` setting.
+
 ## Working on the theme
 
 Edit the mods in the Herdr home, where Herdr reloads them as you save, then copy them into the repo:

@@ -32,7 +32,7 @@ preview.png                herdr.dev share screenshot
 assets/banner.svg          README / wiki banner
 tools/lib.sh               shared paths and theme discovery; sourced by every tool
 tools/export               Herdr home → repo (mirror; version-guarded)
-tools/install              repo → Herdr home (keeps keys.json and foreign same-named themes); --watch / --unwatch (sync agent, publisher) and --subscribe / --unsubscribe (update agent, client) manage the launchd agents, exclusive per clone
+tools/install              repo → Herdr home (keeps keys.json and foreign same-named themes); --watch / --unwatch (sync agent, publisher) and --subscribe / --unsubscribe (update agent, client) manage the launchd agents, exclusive per clone; --statusline copies tools/claude-statusline to the Claude Code folder (touches nothing else)
 tools/snapshot-upstream    shipped sources → upstream/ (--from <home> for rehearsals)
 tools/radius               2px corner rule over mod .js files; idempotent
 tools/sync                 re-merge onto a new Herdr release; --dry-run stages only
@@ -41,6 +41,7 @@ tools/launchd/sync.plist.template  launchd agent (WatchPaths installed.json → 
 tools/launchd/update.plist.template  launchd agent (RunAtLoad, every 6 h, WatchPaths installed.json → tools/update); filled by install --subscribe
 tools/next-release         next v<herdr>-r<n> tag for HEAD, or nothing; --notes prints the release notes
 tools/palette-sample       log-like lines in each colour theme's ansi colours, 24-bit on that theme's own background (works in either appearance); optional `<theme> ansiN=#rrggbb` trials shown beside current values; ends with the terminal's live palette slots
+tools/claude-statusline    Claude Code status line in the active Herdr theme's colours; self-contained (runs from a copy outside the repo), so it restates `HERDR_HOME`'s default from `tools/lib.sh`; theme lookup: layouts/.state pick, then the layout's `theme`, then settings.json `theme` (settings.json `appearance` beats macOS); a preset or missing theme gives the built-in colours
 tools/privacy-check        public-repo gate: path forms, $HOME, hostname, git email
 tools/hooks/pre-commit     runs privacy-check --staged (core.hooksPath tools/hooks)
 .github/workflows/privacy.yml  privacy-check on push and PR
