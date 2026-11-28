@@ -22,7 +22,8 @@ layouts/jnaO.json          THE theme root; every mod and colour theme is found f
 mods/jnao-*/               cloned Herdr mods (flat: folder name = mod name)
   jnao-spaces/machine.js   machine glyph/tint/header helper; identical copy in jnao-agents/
   jnao-workspace-status/updates.js  tools/update's event file as toasts, once per id via shared(); original file (no header)
-themes/jnaO.json           the layout's own colour theme (named like the layout)
+themes/jnaO.json           the layout's dark colour theme (named like the layout)
+themes/jnaO-light.json     the light colour theme; the layout's `theme` maps light to it
 keys.json                  reference key bindings; install never overwrites the user's
 upstream/                  unmodified Herdr sources the clones were built from = merge base
   manifest.json            Herdr version + installed.json hashes of those sources
@@ -31,7 +32,7 @@ preview.png                herdr.dev share screenshot
 assets/banner.svg          README / wiki banner
 tools/lib.sh               shared paths and theme discovery; sourced by every tool
 tools/export               Herdr home → repo (mirror; version-guarded)
-tools/install              repo → Herdr home (keeps keys.json and foreign same-named themes); --watch / --unwatch (sync agent, publisher) and --subscribe / --unsubscribe (update agent, client) manage the launchd agents, exclusive per clone
+tools/install              repo → Herdr home (keeps keys.json and foreign same-named themes); --watch / --unwatch (sync agent, publisher) and --subscribe / --unsubscribe (update agent, client) manage the launchd agents, exclusive per clone; --statusline copies tools/claude-statusline to the Claude Code folder (touches nothing else)
 tools/snapshot-upstream    shipped sources → upstream/ (--from <home> for rehearsals)
 tools/radius               2px corner rule over mod .js files; idempotent
 tools/sync                 re-merge onto a new Herdr release; --dry-run stages only
@@ -39,6 +40,8 @@ tools/update               client updater: fetch release tags, fast-forward, ins
 tools/launchd/sync.plist.template  launchd agent (WatchPaths installed.json → tools/sync); @PLACEHOLDER@s only, filled by install --watch
 tools/launchd/update.plist.template  launchd agent (RunAtLoad, every 6 h, WatchPaths installed.json → tools/update); filled by install --subscribe
 tools/next-release         next v<herdr>-r<n> tag for HEAD, or nothing; --notes prints the release notes
+tools/palette-sample       log-like lines in each colour theme's ansi colours, 24-bit on that theme's own background (works in either appearance); optional `<theme> ansiN=#rrggbb` trials shown beside current values; ends with the terminal's live palette slots
+tools/claude-statusline    Claude Code status line in the active Herdr theme's colours; self-contained (runs from a copy outside the repo), so it restates `HERDR_HOME`'s default from `tools/lib.sh`; theme lookup: layouts/.state pick, then the layout's `theme`, then settings.json `theme` (settings.json `appearance` beats macOS); a preset or missing theme gives the built-in colours
 tools/privacy-check        public-repo gate: path forms, $HOME, hostname, git email
 tools/hooks/pre-commit     runs privacy-check --staged (core.hooksPath tools/hooks)
 .github/workflows/privacy.yml  privacy-check on push and PR
@@ -61,8 +64,8 @@ LICENSE, NOTICE            Apache-2.0; NOTICE credits Herdr for mods/, layouts/,
 | `take_lock` | the one `mkdir` lock in `STATE_DIR` shared by sync and update, released on exit; returns 1 when held |
 | `log_outcome <log> <outcome> <subject> <message>` | one timestamped outcome line |
 | `notify <log> <outcome> <subject> <message>` | `log_outcome` plus a macOS notification titled `jnaO theme <tool>: <outcome>` (sync only; update writes a toast event) |
-| `backup_theme <mods…>` | sets `BACKUP` to a new `backups/<timestamp>/` with those mods, the layout, its colour theme, `mods.txt` and `release`; keeps the newest five |
-| `restore_theme <backup>` | removes every mod in `mods.txt`, the layout and the colour theme from the home, then copies back what the backup holds |
+| `backup_theme <mods…>` | sets `BACKUP` to a new `backups/<timestamp>/` with those mods, the layout, every colour theme the home's or the repo's layout names, `mods.txt`, `themes.txt` (that union) and `release`; keeps the newest five |
+| `restore_theme <backup>` | removes every mod in `mods.txt`, the layout and every theme in `themes.txt` from the home, then copies back what the backup holds; a backup without `themes.txt` covers `themes/$THEME_LAYOUT.json` only |
 | `live_check <mods…>` | `herdr-app check` per live mod plus `herdr-app status` `.errors`; prints failures, returns 1 on any |
 
 ## Patterns

@@ -2,7 +2,7 @@
 
 # herdr-jnaO-desktop-theme
 
-A desktop theme for the [Herdr](https://herdr.dev) app: the `jnaO` layout, its `jnao-*` mods, its own `jnaO` colour theme and a reference `keys.json`, plus tooling that re-applies the theme on top of every Herdr update.
+A desktop theme for the [Herdr](https://herdr.dev) app: the `jnaO` layout, its `jnao-*` mods, its own `jnaO` (dark) and `jnaO-light` colour themes and a reference `keys.json`, plus tooling that re-applies the theme on top of every Herdr update.
 
 The repo is laid out like the Herdr home folder, so `layouts/`, `mods/` and `themes/` can be copied straight into it. Tooling lives in `tools/` and the Herdr sources the mods were built from live in `upstream/`; neither is part of the theme itself.
 
@@ -14,7 +14,7 @@ cd herdr-jnaO-desktop-theme
 tools/install
 ```
 
-`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the `jnaO` colour theme, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO` as its colour theme in light and dark appearance, so it looks the same everywhere until you pick another theme in Settings. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
+`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the colour themes the layout names, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO-light` for a light appearance and `jnaO` for a dark one, following the system or Herdr's `appearance` setting. If you have picked a theme in Settings, pick `jnaO-light` there to see the light theme. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
 
 <details>
 <summary><strong>On Windows</strong></summary>
@@ -26,7 +26,7 @@ $herdr = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { "$HOME\.config\
 Copy-Item -Recurse -Force layouts, mods, themes $herdr
 ```
 
-This replaces the `jnaO` layout, the `jnao-*` mods and the `jnaO` colour theme, and leaves your `keys.json` alone; copy the repo's `keys.json` over by hand if you want its shortcuts. When updating, delete the `jnao-*` folders in `mods\` first so files removed from the theme don't linger. Then pick the layout as above. The update sync under [After a Herdr update](#after-a-herdr-update) is macOS-only.
+This replaces the `jnaO` layout, the `jnao-*` mods and the colour themes the layout names, and leaves your `keys.json` alone; copy the repo's `keys.json` over by hand if you want its shortcuts. When updating, delete the `jnao-*` folders in `mods\` first so files removed from the theme don't linger. Then pick the layout as above. The update sync under [After a Herdr update](#after-a-herdr-update) is macOS-only.
 
 </details>
 
@@ -55,6 +55,28 @@ Outcomes show as Herdr toasts (installed, held, rolled back, blocked, failed) an
 A network filter such as Little Snitch can block git's connection to github.com when the agent runs, so `update.log` shows `failed fetch` and a "Theme update failed" toast appears; allow `git-remote-https`. See the wiki's Release-channel page, Gotchas.
 
 A Mac that runs `--watch` publishes the theme (its sync makes local commits), so it doesn't subscribe: `--subscribe` and `--watch` each refuse while the other agent is installed.
+
+## Optional: Claude Code status line
+
+`tools/claude-statusline` is a status line for Claude Code. It shows the directory, the model and its reasoning effort, 5-hour and 7-day usage bars, and the context window. Its colours follow your Herdr theme, in light and dark.
+
+It needs a Nerd Font in your terminal and `jq`.
+
+```sh
+tools/install --statusline
+```
+
+This copies the script to `~/.claude/jnao-statusline.sh` (or into `$CLAUDE_CONFIG_DIR` if you set it) and touches nothing else. Add this to Claude Code's `settings.json` by hand:
+
+```json
+"statusLine": { "type": "command", "command": "~/.claude/jnao-statusline.sh", "refreshInterval": 5 }
+```
+
+`refreshInterval` redraws the line every 5 seconds, so its colours follow a light/dark switch within that time. It runs locally and uses no tokens.
+
+The copy doesn't update itself. After `tools/update` or `git pull`, run `tools/install --statusline` again; a plain `tools/install` prints a reminder when your copy is out of date.
+
+To remove it, delete `jnao-statusline.sh` and the `statusLine` setting.
 
 ## Working on the theme
 
