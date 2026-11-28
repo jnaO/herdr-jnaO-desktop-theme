@@ -1,6 +1,6 @@
 # jnaO
 
-Herdr's own layout, tightened: a dark, square-cornered window where every machine has its own section in the sidebar, marked with a Nerd Font icon and a tinted rule. Spaces sit under their machine, agents are cards grouped by machine with a state icon next to the session name, and every corner Herdr draws (panes, cards, tab pills, menus) is 2px. The colours are Ghostty's default palette with a teal accent.
+Herdr's own layout, tightened: a dark, square-cornered window where every machine has its own section in the sidebar, marked with a Nerd Font icon and a tinted rule. Spaces sit under their machine, agents are cards grouped by machine with a state icon next to the session name, and every corner Herdr draws (panes, cards, tab pills, menus) is 2px. The colours come from Starship's pastel-powerline preset, with its teal as the accent.
 
 ![jnaO](preview.png)
 
@@ -11,7 +11,7 @@ Left to right:
 - **Sidebar**, 268px wide (44 to 480px), on the `chrome` colour:
   - **Brand row** (46px, drags the window): the Herdr logo and name, plus search and sidebar buttons.
   - **Spaces** (half the remaining height, at least 90px). Each machine is a 32px header:
-    - a 17px Nerd Font glyph in the machine's tint (this computer: laptop `\u{F0322}` in `ansi4` #81a2be; names containing "mini" or "studio": desktop_classic `\u{F07C0}` in `ansi5` #b294bb; any other machine: server `\u{F048B}` in `ansi3` #f0c674);
+    - a 17px Nerd Font glyph in the machine's tint (this computer: laptop `\u{F0322}` in `ansi4` #86bbd8; names containing "mini" or "studio": desktop_classic `\u{F07C0}` in `ansi5` #c86bbb; any other machine: server `\u{F048B}` in `ansi3` #fca17d);
     - the machine name in upper case, 11.5px semibold, in the tint;
     - a 1px rule in the tint at 30% opacity;
     - the space count, a 6px connection dot (`ansi2` when connected), a + button and a fold chevron.
@@ -34,13 +34,13 @@ Colours (theme `jnaO`):
 
 | Role | Value |
 |---|---|
-| background | #282c34 |
-| foreground | #ffffff |
-| selection | #3e4451 |
-| cursor | #00868b |
+| background | #1e2530 |
+| foreground | #eef1f5 |
+| selection | #2c4a66 |
+| cursor | #06969a |
 | accent | #06969a |
 
-ansi 0 to 15: #1d1f21 #cc6666 #b5bd68 #f0c674 #81a2be #b294bb #8abeb7 #c5c8c6 #666666 #d54e53 #b9ca4a #e7c547 #7aa6da #c397d8 #70c0b1 #eaeaea
+ansi 0 to 15: #161b22 #da627d #8cc265 #fca17d #86bbd8 #c86bbb #1aa6aa #c9d1d9 #66707d #ef4444 #a3e635 #facc15 #a9d3ea #ff87bc #4cc6c9 #ffffff
 
 ## How it behaves
 
