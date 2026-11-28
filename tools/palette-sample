@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Prints log-like sample lines in a colour theme's ansi colours, painted on that
+# theme's own background in 24-bit colour; the output is the same whichever theme
+# the terminal shows. A final block uses the terminal's palette slots
+# (\e[3Nm/\e[9Nm), which show the theme the terminal is running.
+#   tools/palette-sample                      every colour theme the layout names
+#   tools/palette-sample jnaO-light           one theme from themes/
+#   tools/palette-sample jnaO-light ansi4=#1d63a8 ansi11=#9c5f00
+#                                             that theme with trial values, shown
+#                                             beside the current ones
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+need jq
+
+rgb() { printf '%d;%d;%d' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+
+# sample <bg> <fg> <ansi0..15…>: the log block in those colours.
+sample() {
+  local bg=$1 fg=$2; shift 2
+  local -a a=("$@")
+  local B=$'\e[48;2;'"$(rgb "$bg")"'m' R=$'\e[0m'
+  c() { printf '\e[38;2;%sm' "$(rgb "${a[$1]}")"; }
+  local F; F=$'\e[38;2;'"$(rgb "$fg")"'m'
+  line() { printf '%s%s  %s\e[K%s\n' "$B" "$F" "$1" "$R"; }
+  line "$(c 8)2026-11-28 18:04:00$F  $(c 6)-->$F checkout.session.completed $(c 8)[evt_1Ugp2ZEE0Btv]$F"
+  line "$(c 8)2026-11-28 18:04:03$F  $(c 4)<--$F  [$(c 2)200$F] POST $(c 4)http://localhost:3000/api/stripe/webhook$F"
+  line "$(c 8)2026-11-28 18:04:05$F  $(c 4)<--$F  [$(c 3)400$F] POST $(c 4)http://localhost:3000/api/stripe/webhook$F"
+  line "$(c 8)2026-11-28 18:04:07$F  $(c 4)<--$F  [$(c 1)500$F] POST $(c 4)http://localhost:3000/api/stripe/webhook$F"
+  line "$(c 10)✓$F 24 tests passed  $(c 11)⚠$F 2 warnings  $(c 9)✗$F 1 failed  $(c 13)◆$F 3 snapshots  $(c 14)ℹ$F info"
+  line "$(c 5)const$F total $(c 6)=$F $(c 3)42$F; $(c 8)// bright black comment$F  $(c 2)\"a string\"$F  $(c 12)fn()$F"
+  line "$(c 4)~/Code/herdr$F on $(c 5) main$F $(c 1)[!2]$F  $(c 7)ansi7$F $(c 15)ansi15$F $(c 0)ansi0$F"
+  local i row=""
+  for i in 0 1 2 3 4 5 6 7; do row+="$(c $i)ansi$i ${a[$i]}$F  "; done; line "$row"
+  row=""
+  for i in 8 9 10 11 12 13 14 15; do row+="$(c $i)ansi$i ${a[$i]}$F  "; done; line "$row"
+}
+
+# theme_sample <name> [ansiN=#rrggbb…]
+theme_sample() {
+  local f="$REPO_ROOT/themes/$1.json"; shift
+  [ -f "$f" ] || die "no theme file ${f#$REPO_ROOT/}"
+  local bg fg; bg=$(jq -r .background "$f"); fg=$(jq -r .foreground "$f")
+  local -a a; a=($(jq -r '.ansi[]' "$f"))
+  echo "$(basename "$f" .json) on $bg"
+  sample "$bg" "$fg" "${a[@]}"
+  if [ $# -gt 0 ]; then
+    local kv n
+    for kv in "$@"; do
+      [[ $kv =~ ^ansi([0-9]|1[0-5])=#[0-9a-fA-F]{6}$ ]] || die "trial value '$kv' is not ansiN=#rrggbb"
+      n=${kv%%=*}; n=${n#ansi}; a[$n]=${kv#*=}
+    done
+    echo "$(basename "$f" .json) with $*"
+    sample "$bg" "$fg" "${a[@]}"
+  fi
+  echo
+}
+
+if [ $# -gt 0 ]; then
+  theme_sample "$@"
+else
+  for t in $(theme_colors "$REPO_ROOT"); do theme_sample "$t"; done
+fi
+
+echo "terminal palette slots (the theme showing now)"
+for i in 0 1 2 3 4 5 6 7; do printf '\e[3%dmansi%d\e[0m  ' "$i" "$i"; done; echo
+for i in 0 1 2 3 4 5 6 7; do printf '\e[9%dmansi%d\e[0m  ' "$i" "$((i + 8))"; done; echo
