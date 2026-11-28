@@ -69,8 +69,10 @@ tools/install --statusline
 This copies the script to `~/.claude/jnao-statusline.sh` (or into `$CLAUDE_CONFIG_DIR` if you set it) and touches nothing else. Add this to Claude Code's `settings.json` by hand:
 
 ```json
-"statusLine": { "type": "command", "command": "~/.claude/jnao-statusline.sh" }
+"statusLine": { "type": "command", "command": "~/.claude/jnao-statusline.sh", "refreshInterval": 5 }
 ```
+
+`refreshInterval` redraws the line every 5 seconds, so its colours follow a light/dark switch within that time. It runs locally and uses no tokens.
 
 The copy doesn't update itself. After `tools/update` or `git pull`, run `tools/install --statusline` again; a plain `tools/install` prints a reminder when your copy is out of date.
 

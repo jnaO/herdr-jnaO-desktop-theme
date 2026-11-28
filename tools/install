@@ -76,7 +76,7 @@ install_statusline() {
   [ "$outcome" = "already current" ] || { cp "$src" "$STATUSLINE_COPY" && chmod 755 "$STATUSLINE_COPY"; }
   echo "status line $outcome: ${STATUSLINE_COPY/#$HOME/~}"
   echo "Add this to Claude Code's settings.json if it isn't there yet:"
-  echo "  \"statusLine\": { \"type\": \"command\", \"command\": \"${STATUSLINE_COPY/#$HOME/~}\" }"
+  echo "  \"statusLine\": { \"type\": \"command\", \"command\": \"${STATUSLINE_COPY/#$HOME/~}\", \"refreshInterval\": 5 }"
   echo "The copy doesn't update by itself: re-run tools/install --statusline after each theme update."
 }
 
