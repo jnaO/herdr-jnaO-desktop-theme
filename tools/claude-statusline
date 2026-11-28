@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# Claude Code status line in the active Herdr colour theme:
+#   directory · model • effort · 5h usage · 7d usage · context window
+# Reads Claude Code's status-line JSON on stdin. Colours come from the Herdr
+# theme for the current appearance; without one, the built-in colours below.
+# tools/install --statusline copies this file to the Claude Code folder, so it
+# sources nothing from the repo.
+
+set -euo pipefail
+
+# ── Glyphs (Nerd Font private-use code points, byte-escaped) ────────────────
+I_DIR=$'\xf3\xb0\x9d\xb0'  # folder
+I_MODEL=$'\xee\xb8\x8d'    # model
+I_FIVE=$'\xee\x8e\x86'     # 5-hour usage
+I_SEVEN=$'\xee\xbc\xb8'    # 7-day usage
+I_EFFORT=$'\xee\x8a\x8c'   # reasoning effort
+I_CTX=$'\xee\x83\x87'      # context window
+
+BAR_COLS=5                 # columns per usage bar; each column holds 2 sub-units (▀)
+TRACK_TINT=32              # % of the fill colour in a bar's unused part
+
+# ── Palette ─────────────────────────────────────────────────────────────────
+# Each colour is "r g b". The built-in set applies when no Herdr theme is found;
+# BG empty means the unused part of a bar is the fill darkened.
+P_DIR="6 150 154"; P_MODEL="255 135 188"
+P_LOW="163 230 53"; P_MID="250 204 21"; P_HIGH="239 68 68"; P_UNKNOWN="148 148 148"
+P_BG=""
+E_HIGH="234 179 8"; E_XHIGH="249 115 22"   # built-in effort steps between mid and high
+
+hex_rgb() { printf '%d %d %d' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+
+# mix <rgb a> <rgb b> <% of a>
+mix() {
+  local -a a b; a=($1); b=($2)
+  printf '%d %d %d' $(( (a[0] * $3 + b[0] * (100 - $3)) / 100 )) \
+    $(( (a[1] * $3 + b[1] * (100 - $3)) / 100 )) $(( (a[2] * $3 + b[2] * (100 - $3)) / 100 ))
+}
+
+# theme_ref <json file> <appearance>: the theme name the file's .theme gives, or nothing.
+theme_ref() {
+  [ -f "$1" ] || return 0
+  jq -r --arg a "$2" '.theme | if type == "string" then . elif type == "object" then (.[$a] // empty) else empty end' "$1" 2>/dev/null || true
+}
+
+load_theme() {
+  # Same default as HERDR_HOME in tools/lib.sh.
+  local home="${HERDR_APP_HOME:-$HOME/.config/herdr-app}" layout appearance name="" src file
+  [ -d "$home" ] || return 0
+  layout=$(jq -r '.layout // empty' "$home/shared.json" 2>/dev/null || true)
+  layout=${layout:-jnaO}
+  appearance=$(jq -r '.appearance // empty' "$home/settings.json" 2>/dev/null || true)
+  case "$appearance" in
+    light|dark) ;;
+    *) if ! command -v defaults >/dev/null 2>&1; then appearance=dark
+       elif [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null || true)" = Dark ]; then appearance=dark
+       else appearance=light; fi ;;
+  esac
+  for src in "$home/layouts/.state/$layout.json" "$home/layouts/$layout.json" "$home/settings.json"; do
+    name=$(theme_ref "$src" "$appearance")
+    [ -n "$name" ] && break
+  done
+  file="$home/themes/$name.json"
+  [ -n "$name" ] && [ -f "$file" ] || return 0
+  local bg; local -a ansi
+  bg=$(jq -r '.background // empty' "$file" 2>/dev/null || true)
+  ansi=($(jq -r '.ansi[]? // empty' "$file" 2>/dev/null || true))
+  [[ $bg =~ ^#[0-9a-fA-F]{6}$ ]] && [ "${#ansi[@]}" -eq 16 ] || return 0
+  P_DIR=$(hex_rgb "${ansi[6]}"); P_MODEL=$(hex_rgb "${ansi[13]}")
+  P_LOW=$(hex_rgb "${ansi[10]}"); P_MID=$(hex_rgb "${ansi[11]}"); P_HIGH=$(hex_rgb "${ansi[9]}")
+  P_UNKNOWN=$(hex_rgb "${ansi[8]}"); P_BG=$(hex_rgb "$bg")
+  E_HIGH=$(mix "$P_MID" "$P_HIGH" 67); E_XHIGH=$(mix "$P_MID" "$P_HIGH" 33)
+}
+load_theme
+
+fg() { local -a c; c=($1); printf '\033[38;2;%d;%d;%dm' "${c[0]}" "${c[1]}" "${c[2]}"; }
+
+# ── Hook JSON ───────────────────────────────────────────────────────────────
+input=$(cat)
+model=$(echo "$input" | jq -r '.model.display_name // "Claude"')
+cwd=$(echo "$input"   | jq -r '.workspace.current_dir // .cwd // "."')
+ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | awk '{printf "%d", $1}')
+# Absent when the model has no effort parameter.
+effort_level=$(echo "$input" | jq -r '.effort.level // empty')
+# Absent for API-key users and before the first API response; shown as "--".
+five_pct=$(echo  "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty' | awk 'NF{printf "%d",$1}')
+seven_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty' | awk 'NF{printf "%d",$1}')
+five_epoch=$(echo  "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
+seven_epoch=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
+
+# `date -r <epoch>` is the macOS/BSD form.
+five_reset=""; seven_reset=""
+[[ -n "$five_epoch"  ]] && five_reset=$(date -r "$five_epoch"  "+%H:%M"    2>/dev/null || echo "")
+[[ -n "$seven_epoch" ]] && seven_reset=$(date -r "$seven_epoch" "+%a %H:%M" 2>/dev/null || echo "")
+
+if [[ "$cwd" == "$HOME"* ]]; then rel_cwd="~${cwd#$HOME}"; else rel_cwd="$cwd"; fi
+
+# ── Colour roles ────────────────────────────────────────────────────────────
+# level_rgb <pct>: low under 40, mid 40–79, high from 80.
+level_rgb() {
+  local p=${1:-0}
+  if   (( p >= 80 )); then printf '%s' "$P_HIGH"
+  elif (( p >= 40 )); then printf '%s' "$P_MID"
+  else                     printf '%s' "$P_LOW"
+  fi
+}
+
+effort_rgb() {
+  case "$1" in
+    low)    printf '%s' "$P_LOW" ;;
+    medium) printf '%s' "$P_MID" ;;
+    high)   printf '%s' "$E_HIGH" ;;
+    xhigh)  printf '%s' "$E_XHIGH" ;;
+    max)    printf '%s' "$P_HIGH" ;;
+    *)      printf '%s' "$P_UNKNOWN" ;;
+  esac
+}
+
+# make_compact_bar <pct> <cols>: ▀ per column, foreground = top sub-unit,
+# background = bottom sub-unit.
+make_compact_bar() {
+  local pct=${1:-0} cols=${2:-5}
+  local subunits=$(( cols * 2 ))
+  local filled=$(( (pct * subunits + 50) / 100 ))
+  (( filled > subunits )) && filled=$subunits
+  local fill track
+  fill=$(level_rgb "$pct")
+  track=$(mix "$fill" "${P_BG:-0 0 0}" "$TRACK_TINT")
+  local -a f t; f=($fill); t=($track)
+  local out="" i top bot
+  for (( i=0; i<cols; i++ )); do
+    if (( i * 2 < filled )); then top=("${f[@]}"); else top=("${t[@]}"); fi
+    if (( i * 2 + 1 < filled )); then bot=("${f[@]}"); else bot=("${t[@]}"); fi
+    out+=$(printf '\033[38;2;%d;%d;%dm\033[48;2;%d;%d;%dm▀' "${top[@]}" "${bot[@]}")
+  done
+  printf '%s\033[0m' "$out"
+}
+
+R=$'\033[0m'
+BOLD=$'\033[1m'
+dim() { printf $'\033[2m'; }
+
+# usage_seg <icon> <pct> <reset time>
+usage_seg() {
+  local icon=$1 pct=$2 reset=$3
+  if [[ -z "$pct" ]]; then printf '%s' "$(dim)${icon} --${R}"; return; fi
+  local c; c=$(fg "$(level_rgb "$pct")")
+  local bar; bar=$(make_compact_bar "$pct" "$BAR_COLS")
+  if [[ -n "$reset" ]]; then
+    printf '%s' "${c}${icon}${R} ${bar} ${c}${pct}%${R}$(dim) ↺${reset}${R}"
+  else
+    printf '%s' "${c}${icon}${R} ${bar} ${c}${pct}%${R}"
+  fi
+}
+
+# ── Segments ────────────────────────────────────────────────────────────────
+dir_seg="$(fg "$P_DIR")${I_DIR} ${BOLD}${rel_cwd}${R}"
+
+if [[ -n "$effort_level" ]]; then
+  effort_icon_seg="$(fg "$(effort_rgb "$effort_level")")${I_EFFORT}${R}"
+else
+  effort_icon_seg="$(dim)${I_EFFORT}${R}"
+fi
+model_seg="$(fg "$P_MODEL")${I_MODEL}  ${model}${R}$(dim) • ${R}${effort_icon_seg}"
+
+five_seg=$(usage_seg "$I_FIVE" "$five_pct" "$five_reset")
+seven_seg=$(usage_seg "$I_SEVEN" "$seven_pct" "$seven_reset")
+
+cc=$(fg "$(level_rgb "$ctx_pct")")
+ctx_seg="${cc}${I_CTX}${R}  $(make_compact_bar "$ctx_pct" "$BAR_COLS") ${cc}${ctx_pct}%${R}"
+
+sep="$(dim) │ ${R}"
+echo -e "${dir_seg}${sep}${model_seg}${sep}${five_seg}${sep}${seven_seg}${sep}${ctx_seg}"
