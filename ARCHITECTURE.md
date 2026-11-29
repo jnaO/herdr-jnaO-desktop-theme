@@ -30,7 +30,7 @@ upstream/                  unmodified Herdr sources the clones were built from =
   manifest.json            Herdr version + installed.json hashes of those sources
 RECIPE.md                  herdr.dev share brief (six sections, AGENTS.md order); build-from-scratch spec
 preview-dark.png, preview-light.png  README screenshots of the jnaO and jnaO-light themes (`<picture>` by colour scheme)
-assets/banner.svg          README / wiki banner
+assets/banner-dark.svg, banner-light.svg  README banner (`<picture>` by colour scheme)
 assets/settings-theme-dark.png, settings-theme-light.png  README help images: Settings → Look → Theme with jnaO and jnaO light picked (`<picture>` by colour scheme)
 tools/lib.sh               shared paths and theme discovery; sourced by every tool
 tools/export               Herdr home → repo (mirror; version-guarded)

@@ -1,4 +1,8 @@
-<p align="center"><img src="assets/banner.svg" alt="jnaO herdr"></p>
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+  <img src="assets/banner-dark.svg" alt="jnaO herdr">
+</picture></p>
 
 # herdr-jnaO-desktop-theme
 
