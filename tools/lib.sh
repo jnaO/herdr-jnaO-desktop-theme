@@ -2,6 +2,8 @@
 # Requires bash 3.2+, git, rsync and jq (all shipped with current macOS).
 
 HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
+# Event files the jnao mods watch (jnao-workspace-status): update.json, preview.json.
+EVENTS_DIR="$HERDR_HOME/.jnao-theme"
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 # Where the tools keep their logs, staging copy, backups, lock and installed release.
