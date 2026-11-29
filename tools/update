@@ -25,7 +25,7 @@ log_file="$STATE_DIR/update.log"
 
 take_lock || exit 0
 
-events="$HERDR_HOME/.jnao-theme"
+events=$EVENTS_DIR
 
 # Outcome: an update.log line and the event file jnao-workspace-status toasts.
 # The event holds the outcome, a tag, a Herdr version and a fixed reason code only.

@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Stages the open Herdr window for preview screenshots: a "demo" space with the
+# repo's git log and tree, and four spaces whose agents report working, blocked,
+# done and idle. $EVENTS_DIR/preview.json lists the staged space ids; while it
+# exists the jnao mods show only those spaces and their agents.
+#   tools/preview-stage                stage (undoing an earlier stage first)
+#   tools/preview-stage --clean        close the staged spaces and remove preview.json
+#   tools/preview-stage --shots [dir]  stage, save preview-dark.png and preview-light.png
+#                                      in dir (default: the repo), then clean up
+# --shots forces the window's appearance through settings.json "appearance" (the
+# layout's theme map picks jnaO for dark and jnaO-light for light) and puts the key
+# back as it was, also on error or interrupt.
+set -eu
+. "$(dirname "$0")/lib.sh"
+need jq
+need herdr-app
+
+PREVIEW="$EVENTS_DIR/preview.json"
+SETTINGS="$HERDR_HOME/settings.json"
+TOAST_WAIT=15
+
+do_cmd() { herdr-app do "$1" "$2"; }
+
+clean() {
+  [ -f "$PREVIEW" ] || return 0
+  local id
+  for id in $(jq -r '.spaces[]' "$PREVIEW"); do
+    do_cmd space.close "$(jq -nc --arg id "$id" '{id: $id, confirmed: true}')" >/dev/null || true
+  done
+  rm "$PREVIEW"
+  echo "closed the staged spaces"
+}
+
+# agent_argv <state> <title> <line…>: a terminal that names itself, reports
+# <state> through OSC 7501 and shows the lines, then stays in the foreground.
+# Herdr shows done only after working, so a done agent reports working first.
+agent_argv() {
+  local state=$1 title=$2; shift 2
+  local script='clear; printf "\033]2;%s\007" "$0"; r() { printf "\033]7501;state=%s:app=demo\033\\\\" "$1"; }; if [ "$1" = done ]; then r working; sleep 1; fi; r "$1"; shift; printf "%s\n" "$@"; while :; do sleep 3600; done'
+  jq -nc --arg s "$script" --arg t "$title" --arg st "$state" '$ARGS.positional as $l | ["sh", "-c", $s, $t, $st] + $l' --args "$@"
+}
+
+shots_dir=
+case "${1:-}" in
+  --clean) clean; exit 0 ;;
+  --shots) shots_dir=${2:-$REPO_ROOT}; [ $# -le 2 ] || die "usage: tools/preview-stage [--clean | --shots [dir]]" ;;
+  "") ;;
+  *) die "usage: tools/preview-stage [--clean | --shots [dir]]" ;;
+esac
+
+clean
+mkdir -p "$EVENTS_DIR"
+ids='[]'
+
+# new_space <name> <argv json> [focus]: also rewrites preview.json with the new id.
+new_space() {
+  local out
+  out=$(do_cmd space.new "$(jq -nc --arg n "$1" --arg f "$REPO_ROOT" --argjson a "$2" --argjson focus "${3:-false}" \
+    '{name: $n, folder: $f, argv: $a, focus: $focus}')")
+  ids=$(jq -c --argjson id "$(echo "$out" | jq .space)" '. + [$id]' <<<"$ids")
+  jq -n --argjson s "$ids" '{spaces: $s}' > "$EVENTS_DIR/.preview.json.tmp"
+  mv "$EVENTS_DIR/.preview.json.tmp" "$PREVIEW"
+}
+
+shell="\${SHELL:-/bin/zsh}"
+new_space demo "$(jq -nc --arg c "git log --oneline --decorate -16; exec $shell" '["sh", "-c", $c]')" true
+do_cmd pane.split "$(jq -nc --arg c "printf 'mods:\n'; ls -1 mods; printf '\ntools:\n'; ls -1 tools; exec $shell" \
+  '{direction: "right", argv: ["sh", "-c", $c]}')" >/dev/null
+new_space "Landing page" "$(agent_argv working "Hero redesign" "Building the new hero section…")"
+new_space "Billing API" "$(agent_argv blocked "Release review" "Waiting for your approval to cut the release.")"
+new_space "Docs site" "$(agent_argv done "Docs pass" "Updated the README and the recipe.")"
+new_space "Mobile app" "$(agent_argv idle "Onboarding flow" "Done for today.")"
+
+# set_appearance <dark|light>: rewrites settings.json in place.
+set_appearance() {
+  jq --arg a "$1" '.appearance = $a' "$SETTINGS" > "$SETTINGS.tmp" && cat "$SETTINGS.tmp" > "$SETTINGS"
+  rm "$SETTINGS.tmp"
+}
+
+# shoot <dark|light>: forces the appearance and saves preview-<mode>.png.
+shoot() {
+  set_appearance "$1"
+  sleep 3
+  herdr-app shot "$shots_dir/preview-$1.png" >/dev/null
+  echo "saved $shots_dir/preview-$1.png"
+}
+
+if [ -n "$shots_dir" ]; then
+  [ -f "$SETTINGS" ] || die "no $SETTINGS"
+  [ -d "$shots_dir" ] || die "no such folder: $shots_dir"
+  had=$(jq 'has("appearance")' "$SETTINGS")
+  old=$(jq '.appearance' "$SETTINGS")
+  restore() {
+    trap - EXIT
+    if [ "$had" = true ]; then
+      jq --argjson a "$old" '.appearance = $a' "$SETTINGS" > "$SETTINGS.tmp"
+    else
+      jq 'del(.appearance)' "$SETTINGS" > "$SETTINGS.tmp"
+    fi
+    cat "$SETTINGS.tmp" > "$SETTINGS"
+    rm "$SETTINGS.tmp"
+    clean
+  }
+  trap restore EXIT
+  trap 'exit 130' INT TERM
+  sleep "$TOAST_WAIT"
+  shoot dark
+  shoot light
+  exit 0
+fi
+
+echo "staged: wait for the toasts to fade, take the window screenshot, then run tools/preview-stage --clean"

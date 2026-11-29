@@ -270,6 +270,8 @@ export default class Agents extends View {
     const shown = focused()?.agent;
     const now = Date.now();
     this.track(list, now);
+    const preview = shared("jnao-theme-preview"); // PREVIEW in jnao-workspace-status/preview.js
+    if (preview) list = list.filter((a) => preview.includes(a.space));
     // A kept sub-agent (one with a pane) is in agents() too: where a tree shows
     // it, it gets no row of its own, unless it's pinned.
     const nested = new Set(collapsed ? [] : list.flatMap((a) => this.tree(all, a.address).map((s) => s.t.address)));

@@ -2,7 +2,11 @@
 
 Herdr's own layout, tightened: a square-cornered window, dark or light to match the system, where every machine has its own section in the sidebar, marked with a Nerd Font icon and a tinted rule. Spaces sit under their machine, agents are cards grouped by machine with a state icon next to the session name, and every corner Herdr draws (panes, cards, tab pills, menus) is 2px. The colours come from Starship's pastel-powerline preset, with its teal as the accent.
 
-![jnaO](preview.png)
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="preview-light.png">
+  <img src="preview-dark.png" alt="The jnaO theme in the Herdr app">
+</picture></p>
 
 ## What you see
 

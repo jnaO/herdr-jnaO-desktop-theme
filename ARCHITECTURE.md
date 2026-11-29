@@ -22,14 +22,16 @@ layouts/jnaO.json          THE theme root; every mod and colour theme is found f
 mods/jnao-*/               cloned Herdr mods (flat: folder name = mod name)
   jnao-spaces/machine.js   machine glyph/tint/header helper; identical copy in jnao-agents/
   jnao-workspace-status/updates.js  tools/update's event file as toasts, once per id via shared(); original file (no header)
+  jnao-workspace-status/preview.js  preview.json as shared state `jnao-theme-preview` (staged space ids, or null); jnao-spaces, jnao-agents and the status bar show only those spaces and their agents while it is set; original file (no header)
 themes/jnaO.json           the layout's dark colour theme (named like the layout)
 themes/jnaO-light.json     the light colour theme; the layout's `theme` maps light to it
 keys.json                  reference key bindings; install never overwrites the user's
 upstream/                  unmodified Herdr sources the clones were built from = merge base
   manifest.json            Herdr version + installed.json hashes of those sources
 RECIPE.md                  herdr.dev share brief (six sections, AGENTS.md order); build-from-scratch spec
-preview.png                herdr.dev share screenshot
+preview-dark.png, preview-light.png  README screenshots of the jnaO and jnaO-light themes (`<picture>` by colour scheme)
 assets/banner.svg          README / wiki banner
+assets/settings-theme-dark.png, settings-theme-light.png  README help images: Settings → Look → Theme with jnaO and jnaO light picked (`<picture>` by colour scheme)
 tools/lib.sh               shared paths and theme discovery; sourced by every tool
 tools/export               Herdr home → repo (mirror; version-guarded)
 tools/install              repo → Herdr home (keeps keys.json and foreign same-named themes); --watch / --unwatch (sync agent, publisher) and --subscribe / --unsubscribe (update agent, client) manage the launchd agents, exclusive per clone; --statusline copies tools/claude-statusline to the Claude Code folder (touches nothing else)
@@ -42,6 +44,7 @@ tools/launchd/update.plist.template  launchd agent (RunAtLoad, every 6 h, WatchP
 tools/next-release         next v<herdr>-r<n> tag for HEAD, or nothing; --notes prints the release notes
 tools/palette-sample       log-like lines in each colour theme's ansi colours, 24-bit on that theme's own background (works in either appearance); optional `<theme> ansiN=#rrggbb` trials shown beside current values; ends with the terminal's live palette slots
 tools/claude-statusline    Claude Code status line in the active Herdr theme's colours; self-contained (runs from a copy outside the repo), so it restates `HERDR_HOME`'s default from `tools/lib.sh`; theme lookup: layouts/.state pick, then the layout's `theme`, then settings.json `theme` (settings.json `appearance` beats macOS); a preset or missing theme gives the built-in colours
+tools/preview-stage       stages a demo space plus four agent spaces (working, blocked, done, idle) and writes `$EVENTS_DIR/preview.json` for screenshots; `--clean` closes them and removes the file; `--shots [dir]` stages, saves preview-dark.png and preview-light.png (forcing settings.json `appearance`, restored on exit) and cleans up
 tools/privacy-check        public-repo gate: path forms, $HOME, hostname, git email
 tools/hooks/pre-commit     runs privacy-check --staged (core.hooksPath tools/hooks)
 .github/workflows/privacy.yml  privacy-check on push and PR
@@ -56,6 +59,7 @@ LICENSE, NOTICE            Apache-2.0; NOTICE credits Herdr for mods/, layouts/,
 | `HERDR_HOME` | `$HERDR_APP_HOME`, else `~/.config/herdr-app` |
 | `REPO_ROOT` | the repo, from the script's own location |
 | `STATE_DIR` | `${XDG_STATE_HOME:-~/.local/state}/herdr-jnaO-desktop-theme`: sync.log, update.log, staging, backups, lock, release/held/skip, release-tree, launchd.log |
+| `EVENTS_DIR` | `$HERDR_HOME/.jnao-theme`: the files tools write for the mods to read (`update.json`, `preview.json`) |
 | `THEME_LAYOUT` | the one place the theme name lives |
 | `theme_mods <home>` | every cloned mod reachable from the layout (layout refs, then `mod: "…"` refs inside mods) |
 | `theme_colors <home>` | colour themes the layout's `theme` names, minus Herdr presets |

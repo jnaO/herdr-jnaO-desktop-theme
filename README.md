@@ -2,6 +2,12 @@
 
 # herdr-jnaO-desktop-theme
 
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="preview-light.png">
+  <img src="preview-dark.png" alt="The jnaO theme in the Herdr app">
+</picture></p>
+
 A desktop theme for the [Herdr](https://herdr.dev) app: the `jnaO` layout, its `jnao-*` mods, its own `jnaO` (dark) and `jnaO-light` colour themes and a reference `keys.json`, plus tooling that re-applies the theme on top of every Herdr update.
 
 The repo is laid out like the Herdr home folder, so `layouts/`, `mods/` and `themes/` can be copied straight into it. Tooling lives in `tools/` and the Herdr sources the mods were built from live in `upstream/`; neither is part of the theme itself.
@@ -14,7 +20,13 @@ cd herdr-jnaO-desktop-theme
 tools/install
 ```
 
-`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the colour themes the layout names, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO-light` for a light appearance and `jnaO` for a dark one, following the system or Herdr's `appearance` setting. If you have picked a theme in Settings, pick `jnaO-light` there to see the light theme. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
+`tools/install` copies the layout, mods, themes and `keys.json` into the Herdr home: `$HERDR_APP_HOME` if set, otherwise `~/.config/herdr-app`. It replaces the layout, the `jnao-*` mods and the colour themes the layout names, but never overwrites an existing `keys.json`; it prints what it skipped. The layout names `jnaO-light` for a light appearance and `jnaO` for a dark one, following the system or Herdr's `appearance` setting. In Settings → Look → Theme, pick `jnaO` under Dark and `jnaO light` under Light, and set Appearance to System to follow macOS, or to Light or Dark to force one. Then pick the layout in Herdr under Settings → Look → jnaO, or run `herdr-app do layout.switch --name jnaO`.
+
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/settings-theme-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/settings-theme-light.png">
+  <img src="assets/settings-theme-dark.png" alt="Settings, Look, Theme: jnaO ticked under Dark and jnaO light under Light" width="600">
+</picture></p>
 
 <details>
 <summary><strong>On Windows</strong></summary>
@@ -26,7 +38,7 @@ $herdr = if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { "$HOME\.config\
 Copy-Item -Recurse -Force layouts, mods, themes $herdr
 ```
 
-This replaces the `jnaO` layout, the `jnao-*` mods and the colour themes the layout names, and leaves your `keys.json` alone; copy the repo's `keys.json` over by hand if you want its shortcuts. When updating, delete the `jnao-*` folders in `mods\` first so files removed from the theme don't linger. Then pick the layout as above. The update sync under [After a Herdr update](#after-a-herdr-update) is macOS-only.
+This replaces the `jnaO` layout, the `jnao-*` mods and the `jnaO` and `jnaO-light` colour themes, and leaves your `keys.json` alone; copy the repo's `keys.json` over by hand if you want its shortcuts. When updating, delete the `jnao-*` folders in `mods\` first so files removed from the theme don't linger. Then pick the layout as above. The update sync under [After a Herdr update](#after-a-herdr-update) is macOS-only.
 
 </details>
 
@@ -60,7 +72,7 @@ A Mac that runs `--watch` publishes the theme (its sync makes local commits), so
 
 `tools/claude-statusline` is a status line for Claude Code. It shows the directory, the model and its reasoning effort, 5-hour and 7-day usage bars, and the context window. Its colours follow your Herdr theme, in light and dark.
 
-It needs a Nerd Font in your terminal and `jq`.
+Its icons show in Herdr's terminal; other terminals need a Nerd Font. It also needs `jq`.
 
 ```sh
 tools/install --statusline
@@ -101,6 +113,8 @@ tools/export
 `tools/radius <mod dir>...` sets every corner the mods draw to 2px: it rewrites `.rounded(N)` with N of 3 or more to `.rounded(2)`, leaving status dots, rings and the Herdr logo round. Running it again changes nothing.
 
 Each modified Herdr file starts with a line naming the Herdr mod it came from, as the Apache licence asks.
+
+`tools/preview-stage --shots` stages a demo space and four agent spaces (working, blocked, done, idle); while they exist the sidebar, agent panel and status bar show only those. It waits for the toasts to fade, saves `preview-dark.png` and `preview-light.png` in the repo (or in the folder given after `--shots`), then closes the staged spaces and puts the appearance setting back as it was. Without `--shots` it only stages, for a shot of your own; `tools/preview-stage --clean` then brings your own spaces back.
 
 ## After a Herdr update
 
